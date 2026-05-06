@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>評分系統</title>
+</head>
+<body>
+
+<h2 id="title"></h2>
+
+<div id="app"></div>
+
+<script>
+// 👉 切換模式（改這裡）
+const mode = "judge"; // judge 或 display
+
+// 👉 每個評審要改不同ID
+const judgeId = "judge1";
+
+// 存資料（用瀏覽器同步）
+const channel = new BroadcastChannel("score_channel");
+
+let scores = {};
+
+// =======================
+// 評審模式
+// =======================
+if (mode === "judge") {
+  document.getElementById("title").innerText = "請評分";
+
+  for (let i = 16; i <= 20; i++) {
+    let btn = document.createElement("button");
+    btn.innerText = i;
+    btn.style.fontSize = "40px";
+    btn.style.margin = "10px";
+
+    btn.onclick = () => {
+      channel.postMessage({
+        judge: judgeId,
+        score: i
+      });
+    };
+
+    document.getElementById("app").appendChild(btn);
+  }
+}
+
+// =======================
+// 顯示模式
+// =======================
+if (mode === "display") {
+  document.getElementById("title").innerText = "即時分數";
+
+  channel.onmessage = (e) => {
+    scores[e.data.judge] = e.data.score;
+    render();
+  };
+
+  function render() {
+    let html = "";
+    let total = 0;
+    let count = 0;
+
+    for (let j in scores) {
+      html += `<p style="font-size:30px">${j}：${scores[j]}</p>`;
+      total += scores[j];
+      count++;
+    }
+
+    if (count > 0) {
+      html += `<h2>平均：${(total/count).toFixed(2)}</h2>`;
+    }
+
+    document.getElementById("app").innerHTML = html;
+  }
+}
+</script>
+
+</body>
+</html>
